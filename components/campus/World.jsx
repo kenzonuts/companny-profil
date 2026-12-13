@@ -40,7 +40,7 @@ function Roof({ w, d, y, color }) {
 }
 
 // Jendela, pintu, dan tiang pada satu sisi. `length` = panjang sisi, menghadap +Z lokal.
-function Facade({ length, floors }) {
+function Facade({ length, floors, lit }) {
   const bays = Math.floor(length / 3);
   const step = length / bays;
   return Array.from({ length: floors }, (_, f) =>
@@ -51,6 +51,12 @@ function Facade({ length, floors }) {
       return (
         <group key={`${f}-${i}`} position={[x, y, 0]}>
           <Box at={[0, door ? 1.15 : 1.7, 0.04]} size={[door ? 1.2 : 1.6, door ? 2.3 : 1.2, 0.08]} color={door ? '#17663f' : GLASS} cast={false} />
+          {lit && !door && (i + f) % 3 !== 0 && (
+            <mesh position={[0, 1.7, 0.09]}>
+              <planeGeometry args={[1.45, 1.05]} />
+              <meshBasicMaterial color="#ffd27a" />
+            </mesh>
+          )}
           <Box at={[0, door ? 2.4 : 2.4, 0.08]} size={[1.8, 0.14, 0.16]} color="#f4f4ee" cast={false} />
           <Box at={[step / 2, 1.6, 0.5]} size={[0.22, 3.2, 0.22]} color={TRIM} />
         </group>
@@ -65,7 +71,7 @@ function Stairs() {
   ));
 }
 
-function Building({ x, z, w, d, floors, roof, face, stairs }) {
+export function Building({ x, z, w, d, floors, roof, face, stairs, lit }) {
   const h = floors * 3.2;
   const alongZ = face !== 0;
   const length = alongZ ? d : w;
@@ -77,7 +83,7 @@ function Building({ x, z, w, d, floors, roof, face, stairs }) {
       <Roof w={w} d={d} y={h} color={roof} />
       <group rotation-y={alongZ ? (face * Math.PI) / 2 : 0}>
         <group position={[0, 0, depth / 2]}>
-          <Facade length={length} floors={floors} />
+          <Facade length={length} floors={floors} lit={lit} />
           {floors > 1 && (
             <>
               <Box at={[0, 3.2, 0.55]} size={[length, 0.18, 1.1]} color="#e8e6d2" />
@@ -121,7 +127,7 @@ function arcText(ctx, text, cx, cy, radius, spread) {
 }
 
 // Gerbang lengkung sesuai tampak depan kampus.
-function Gate() {
+export function Gate() {
   const [logo, setLogo] = useState(null);
   useEffect(() => {
     const img = new Image();
@@ -185,7 +191,7 @@ function Gate() {
   );
 }
 
-function Fence() {
+export function Fence() {
   const posts = [];
   for (let x = -30.5; x <= 20.5; x += 0.75) {
     if (Math.abs(x) < 4.2) continue;
@@ -220,7 +226,7 @@ function Tree({ x, z }) {
   );
 }
 
-function Car({ x, z, color }) {
+export function Car({ x, z, color }) {
   return (
     <group position={[x, 0, z]}>
       <Box at={[0, 0.65, 0]} size={[1.9, 0.7, 4]} color={color} />

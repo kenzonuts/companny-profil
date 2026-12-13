@@ -1,0 +1,10 @@
+/* Langit sore: jingga di cakrawala, ungu lembut di atas. */
+.explore.dunia { background: linear-gradient(#7f6c99, #e7a883 45%, #f6c98a); }
+.explore.dunia .stage { cursor: pointer; }
+
+@media (max-width: 899px) {
+  .explore.dunia h1 { font-size: 1.05rem; }
+  .explore.dunia header { flex-wrap: nowrap; gap: 12px; }
+  .explore.dunia .back { flex: none; font-size: 0.9rem; }
+  .explore.dunia .help { top: 88px; }
+}

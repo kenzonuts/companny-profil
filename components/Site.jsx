@@ -5,8 +5,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Scene from './Scene';
 
-const DAFTAR = 'https://pmb.poltekkesdam6bjm.ac.id/pendaftaran';
-const INFO = 'https://pmb.poltekkesdam6bjm.ac.id/info-pmb';
+// TODO: situs PMB dibajak (dicek 13 Des 2026). Kembalikan tautan daftar online setelah dipulihkan.
+const DAFTAR = 'tel:0895356249292';
+const INFO = 'tel:0895356249292';
 
 const PRODI = [
   {
@@ -77,7 +78,7 @@ export default function Site() {
           <a href="#tentang">Tentang</a>
           <a href="#keperawatan">Program studi</a>
           <a href="#daftar">Kontak</a>
-          <a className="btn" href={DAFTAR}>Daftar sekarang</a>
+          <a className="btn" href={DAFTAR}>Tanya pendaftaran</a>
         </nav>
       </header>
 
@@ -96,7 +97,7 @@ export default function Site() {
               VI/Mulawarman.
             </p>
             <div className="actions">
-              <a className="btn" href={DAFTAR}>Daftar sekarang</a>
+              <a className="btn" href={DAFTAR}>Tanya pendaftaran</a>
               <a className="link" href="/jelajah">Jelajahi kampus 3D</a>
               <a className="link" href="#keperawatan">Lihat program studi</a>
             </div>
@@ -124,7 +125,7 @@ export default function Site() {
               <h2>{p.nama}</h2>
               <p className="jenjang">{p.jenjang}</p>
               <p>{p.teks}</p>
-              <a className="link" href={INFO}>Baca info penerimaan</a>
+              <a className="link" href={INFO}>Tanya lewat telepon</a>
             </div>
           </section>
         ))}
@@ -138,7 +139,7 @@ export default function Site() {
               <li>Tugas belajar TNI AD</li>
               <li>Khusus pekerja</li>
             </ul>
-            <a className="btn" href={DAFTAR}>Daftar sekarang</a>
+            <a className="btn" href={DAFTAR}>Tanya pendaftaran</a>
           </div>
         </section>
       </main>

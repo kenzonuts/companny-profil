@@ -7,7 +7,7 @@ import { POINTS, SPAWN, blocked } from './layout';
 import World, { Label } from './World';
 import Person from './Person';
 
-const KEYS = {
+export const KEYS = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
 };
@@ -119,7 +119,7 @@ function Player({ input, onNear }) {
   return <Person ref={person} />;
 }
 
-function Joystick({ input }) {
+export function Joystick({ input }) {
   const knob = useRef();
   const move = (e) => {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;

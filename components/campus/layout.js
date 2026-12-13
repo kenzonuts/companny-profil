@@ -27,7 +27,7 @@ export const POINTS = [
   {
     id: 'gerbang', nama: 'Gerbang utama', pos: [0, 21],
     teks: 'Jl. Mayjend Sutoyo S. No. 408, Banjarmasin. Kampus berada di bawah naungan Kodam VI/Mulawarman.',
-    link: { label: 'Daftar sekarang', href: 'https://pmb.poltekkesdam6bjm.ac.id/pendaftaran' },
+    link: { label: 'Tanya pendaftaran', href: 'tel:0895356249292' },
   },
   {
     id: 'parkir', nama: 'Halaman parkir', pos: [-6, 6],
