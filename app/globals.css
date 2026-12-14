@@ -1,115 +1,33 @@
-/* Hijau tua dan hijau logo = identitas kampus; emas = aksen tunggal untuk tindakan. */
+/* Dasar bersama. Gaya tiap halaman ada di berkas CSS halaman itu. */
 :root {
   --deep: #08231a;
   --ivory: #f3f1e8;
   --muted: #bccdc2;
   --gold: #e6c36a;
-  --green: #1f7a4d;
-  --bar: 76px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  background: radial-gradient(120% 90% at 50% 20%, #0f3a2a, var(--deep) 70%) fixed, var(--deep);
+  background: var(--deep);
   color: var(--ivory);
   font-family: var(--body), sans-serif;
   font-size: 1.125rem;
   line-height: 1.65;
-  overflow-x: hidden;
 }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-.bar :focus-visible { outline-color: var(--green); }
+h1, h2 { font-family: var(--display), serif; font-weight: 400; line-height: 1.12; text-wrap: balance; margin-bottom: 20px; }
 
-/* Bar gading: teks logo berwarna abu gelap, jadi butuh latar terang. */
-.bar {
-  position: fixed; inset: 0 0 auto; z-index: 10; height: var(--bar);
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 0 clamp(16px, 4vw, 56px);
-  background: #fbfaf5; color: #12301f;
-  border-bottom: 3px solid var(--gold);
-}
-.brand { display: flex; align-items: center; min-height: 44px; }
-.brand img { height: 48px; width: auto; }
-nav { display: flex; align-items: center; gap: 28px; }
-nav a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 1rem; }
-nav a:not(.btn):hover { text-decoration: underline; text-underline-offset: 6px; }
-.menu { display: none; }
-
+/* Tombol kartu di halaman /jelajah. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
   padding: 0 26px; border-radius: 4px; background: var(--gold); color: #14261b;
   font-weight: 600; text-decoration: none;
 }
-.btn:hover { background: #f2d58a; }
-nav .btn { background: var(--green); color: #fff; }
-nav .btn:hover { background: #17603c; }
-.link { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 6px; text-decoration-color: var(--gold); }
-.link:hover { color: var(--gold); }
-
-.scene { position: fixed; inset: var(--bar) 0 0; z-index: 0; pointer-events: none; }
-.scene-note { position: fixed; right: 16px; bottom: 16px; z-index: 5; font-size: 0.9rem; color: var(--muted); max-width: 32ch; }
-
-.thread { position: fixed; left: 8px; top: var(--bar); width: 36px; height: calc(100vh - var(--bar)); z-index: 1; pointer-events: none; }
-.thread path { fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 1000; }
-
-main { position: relative; z-index: 2; }
-.panel {
-  min-height: 100vh; min-height: 100svh;
-  display: flex; align-items: center;
-  padding: calc(var(--bar) + 32px) clamp(20px, 8vw, 128px) 48px;
-}
-.panel.right { justify-content: flex-end; }
-.panel.center { justify-content: center; align-items: flex-start; padding-top: calc(var(--bar) + 7vh); text-align: center; }
-.copy { max-width: min(30rem, 42vw); text-shadow: 0 2px 18px var(--deep); }
-.panel.center .copy { max-width: 36rem; }
-
-h1, h2 { font-family: var(--display), serif; font-weight: 400; line-height: 1.12; text-wrap: balance; margin-bottom: 20px; }
-h1 { font-size: clamp(2.4rem, 5.2vw, 4.4rem); }
-h2 { font-size: clamp(2rem, 3.6vw, 3rem); }
-.copy p { color: var(--muted); margin-bottom: 16px; }
-.copy .jenjang { font-family: var(--display), serif; font-size: 1.35rem; color: var(--gold); margin: -10px 0 14px; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 28px; }
-.copy .btn { text-shadow: none; }
-.jalur { list-style: none; margin-bottom: 24px; }
-.jalur li { padding: 8px 0; border-bottom: 1px solid rgba(230, 195, 106, 0.35); }
-
-footer {
-  position: relative; z-index: 2; background: #051710;
-  display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center;
-  padding: 24px clamp(20px, 8vw, 128px); font-size: 0.95rem;
-}
-footer address { font-style: normal; flex-basis: 100%; }
-footer a { min-height: 44px; display: inline-flex; align-items: center; }
-footer span { color: var(--muted); margin-left: auto; }
 
 @media (max-width: 899px) {
-  :root { --bar: 68px; }
   body { font-size: 1.05rem; }
-  .brand img { height: 38px; }
-  .thread { display: none; }
-  .menu {
-    display: inline-flex; align-items: center; min-height: 44px; min-width: 64px; justify-content: center;
-    background: none; border: 1px solid #12301f; border-radius: 4px; color: inherit; font: 600 1rem var(--body), sans-serif;
-  }
-  nav {
-    display: none; position: absolute; top: 100%; left: 0; right: 0;
-    flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 20px 20px;
-    background: #fbfaf5; border-bottom: 3px solid var(--gold);
-  }
-  nav.open { display: flex; }
-  nav .btn { justify-content: center; }
-  /* Di HP objek 3D di atas, teks di bawah dengan latar supaya tetap terbaca. */
-  .panel, .panel.right, .panel.center {
-    align-items: flex-end; justify-content: flex-start; text-align: left;
-    padding: 46svh 0 0;
-  }
-  .panel .copy, .panel.center .copy {
-    width: 100%; max-width: none; padding: 40px 20px 40px;
-    background: linear-gradient(transparent, rgba(8, 35, 26, 0.92) 64px);
-  }
-  footer span { margin-left: 0; flex-basis: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -56,7 +56,7 @@ function layoutWord(text, startX, z) {
 const fresh = (home) => ({ x: home[0], z: home[1], vx: 0, vz: 0, angle: 0, spin: 0, dx: 0, dz: 1, touched: false });
 
 export default function Letters({ player, resetSignal }) {
-  const letters = useMemo(() => [...layoutWord('POLTEKKES', -16.6, 23), ...layoutWord('KESDAM VI', 4, 23)], []);
+  const letters = useMemo(() => [...layoutWord('POLTEKKES', -17.4, 23.2), ...layoutWord('KESDAM VI', 4.8, 23.2)], []);
   const bodies = useRef(letters.map((l) => fresh(l.home)));
   const meshes = useRef([]);
   const axis = useRef(new THREE.Vector3());
@@ -101,7 +101,7 @@ export default function Letters({ player, resetSignal }) {
       axis.current.set(b.dz, 0, -b.dx).normalize();
       mesh.quaternion.setFromAxisAngle(axis.current, b.angle);
       const lift = (Math.abs(b.dx) * letter.width + Math.abs(b.dz) * DEPTH) / 2;
-      mesh.position.set(b.x, Math.sin(b.angle) * lift + 0.05, b.z);
+      mesh.position.set(b.x, Math.sin(b.angle) * lift + 0.07, b.z);
     });
   });
 
@@ -114,8 +114,8 @@ export default function Letters({ player, resetSignal }) {
       castShadow
       receiveShadow
     >
-      <meshStandardMaterial attach="material-0" color="#f6efdc" roughness={0.65} />
-      <meshStandardMaterial attach="material-1" color="#1f7a4d" roughness={0.8} />
+      <meshStandardMaterial attach="material-0" color="#1f5c42" roughness={0.55} />
+      <meshStandardMaterial attach="material-1" color="#b89454" roughness={0.35} metalness={0.7} />
     </mesh>
   ));
 }
