@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "sandi": "node scripts/atur-sandi.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

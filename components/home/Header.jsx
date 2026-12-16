@@ -2,14 +2,19 @@
 
 import { useEffect, useState } from 'react';
 
-const LINKS = [
-  ['#profil', 'Profil'],
-  ['#program-studi', 'Program studi'],
-  ['#pendaftaran', 'Pendaftaran'],
-  ['#kontak', 'Kontak'],
-];
+// Tautan hanya muncul untuk bagian yang benar-benar ada di halaman.
+function tautan(ada) {
+  return [
+    ada.pengumuman && ['#pengumuman', 'Pengumuman'],
+    ['#profil', 'Profil'],
+    ['#program-studi', 'Program studi'],
+    ['#pendaftaran', 'Pendaftaran'],
+    ada.galeri && ['#galeri', 'Galeri'],
+    ['#kontak', 'Kontak'],
+  ].filter(Boolean);
+}
 
-export default function Header() {
+export default function Header({ ada = {} }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -28,7 +33,7 @@ export default function Header() {
         {open ? 'Tutup' : 'Menu'}
       </button>
       <nav id="menu" className={open ? 'open' : ''} onClick={() => setOpen(false)} aria-label="Utama">
-        {LINKS.map(([href, label]) => (
+        {tautan(ada).map(([href, label]) => (
           <a key={href} href={href}>{label}</a>
         ))}
         <a href="/dunia">Kampus 3D</a>

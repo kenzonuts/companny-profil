@@ -1,4 +1,5 @@
 import Header from '../components/home/Header';
+import { bacaKonten } from '../lib/konten';
 import './home.css';
 
 // TODO: situs PMB dibajak (dicek 13 Des 2026). Ganti dengan tautan daftar online setelah dipulihkan.
@@ -10,12 +11,38 @@ const PRODI = [
   ['Keselamatan dan Kesehatan Kerja', 'Sarjana Terapan'],
 ];
 
+// Data terstruktur untuk Google, hanya berisi data yang sudah ada di halaman ini.
+const DATA_TERSTRUKTUR = {
+  '@context': 'https://schema.org',
+  '@type': 'CollegeOrUniversity',
+  name: 'Politeknik Kesdam VI Banjarmasin',
+  address: { '@type': 'PostalAddress', streetAddress: 'Jl. Mayjend Sutoyo S. No. 408', addressLocality: 'Banjarmasin', addressCountry: 'ID' },
+  telephone: ['0895356249292', '085819779041'],
+  email: 'poltekkesdam6@gmail.com',
+};
+
 const JALUR = ['Reguler, umum, dan KIP Kuliah', 'Tugas belajar TNI AD', 'Khusus pekerja'];
 
-export default function Page() {
+const PROFIL_BAWAAN = [
+  'Kami berkomitmen menghasilkan lulusan yang unggul, profesional, dan siap bersaing di dunia kerja, khususnya di bidang kesehatan dan penunjangnya.',
+  'Proses belajar didukung fasilitas yang representatif, tenaga pendidik berpengalaman, serta kerja sama dengan instansi kesehatan dan militer.',
+];
+
+const paragraf = (t) => t.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+const tanggal = (iso) =>
+  new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' });
+
+export default async function Page() {
+  // Isi yang disunting lewat admin. Bagian yang kosong tidak ditampilkan, kecuali profil yang punya teks bawaan.
+  const k = await bacaKonten();
+  const profil = paragraf(k.profil);
+  const info = [['Jadwal', k.pendaftaran.jadwal], ['Syarat', k.pendaftaran.syarat], ['Biaya', k.pendaftaran.biaya]].filter(([, t]) => t);
+  const ada = { pengumuman: k.pengumuman.length > 0, galeri: k.galeri.length > 0 };
+
   return (
     <div className="home" id="beranda">
-      <Header />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(DATA_TERSTRUKTUR) }} />
+      <Header ada={ada} />
 
       <main>
         <section className="hero">
@@ -41,17 +68,29 @@ export default function Page() {
           </aside>
         </section>
 
+        {ada.pengumuman && (
+          <section id="pengumuman" className="row">
+            <h2>Pengumuman</h2>
+            <ul className="news">
+              {k.pengumuman.slice(0, 5).map((a) => (
+                <li key={a.id}>
+                  <h3>{a.judul}</h3>
+                  <time dateTime={a.tanggal}>{tanggal(a.tanggal)}</time>
+                  {paragraf(a.isi).map((t, i) => (
+                    <p key={i}>{t}</p>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section id="profil" className="row">
           <h2>Profil</h2>
           <div>
-            <p>
-              Kami berkomitmen menghasilkan lulusan yang unggul, profesional, dan siap bersaing di
-              dunia kerja, khususnya di bidang kesehatan dan penunjangnya.
-            </p>
-            <p>
-              Proses belajar didukung fasilitas yang representatif, tenaga pendidik berpengalaman,
-              serta kerja sama dengan instansi kesehatan dan militer.
-            </p>
+            {(profil.length ? profil : PROFIL_BAWAAN).map((t, i) => (
+              <p key={i}>{t}</p>
+            ))}
           </div>
         </section>
 
@@ -81,12 +120,36 @@ export default function Page() {
             <p>
               Hubungi kampus untuk menanyakan jalur yang sesuai, jadwal, dan persyaratan terbaru.
             </p>
+            {info.length > 0 && (
+              <dl className="info">
+                {info.map(([nama, isi]) => (
+                  <div key={nama}>
+                    <dt>{nama}</dt>
+                    <dd>{isi}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <p className="phones">
               <a href="tel:0895356249292">0895356249292</a>
               <a href="tel:085819779041">085819779041</a>
             </p>
           </div>
         </section>
+
+        {ada.galeri && (
+          <section id="galeri" className="row">
+            <h2>Galeri</h2>
+            <ul className="gallery">
+              {k.galeri.map((f) => (
+                <li key={f.id}>
+                  <img src={`/media/${f.file}`} alt={f.keterangan || 'Foto kampus'} loading="lazy" />
+                  {f.keterangan && <span>{f.keterangan}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="row">
           <h2>Kampus</h2>
