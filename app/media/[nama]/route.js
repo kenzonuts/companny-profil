@@ -9,7 +9,7 @@ export async function GET(_req, { params }) {
   const { nama } = await params;
   if (!NAMA_FOTO.test(nama)) return new Response('Tidak ditemukan', { status: 404 });
   try {
-    const isi = await readFile(path.join(DIR_FOTO, nama));
+    const isi = await readFile(path.join(/*turbopackIgnore: true*/ DIR_FOTO, nama));
     return new Response(isi, {
       headers: {
         'Content-Type': JENIS[nama.split('.').pop()],

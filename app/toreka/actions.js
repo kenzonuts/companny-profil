@@ -99,14 +99,14 @@ export async function unggahFoto(_prev, form) {
 
   const nama = `${randomUUID()}.${jenis}`;
   await mkdir(DIR_FOTO, { recursive: true });
-  await writeFile(path.join(DIR_FOTO, nama), isi, { flag: 'wx' });
+  await writeFile(path.join(/*turbopackIgnore: true*/ DIR_FOTO, nama), isi, { flag: 'wx' });
   try {
     await ubahKonten((k) => {
       if (k.galeri.length >= 40) throw new Error('penuh');
       k.galeri.unshift({ id: randomUUID(), file: nama, keterangan: teks(form.get('keterangan'), 120).trim() });
     });
   } catch {
-    await unlink(path.join(DIR_FOTO, nama)).catch(() => {});
+    await unlink(path.join(/*turbopackIgnore: true*/ DIR_FOTO, nama)).catch(() => {});
     return { pesan: 'Galeri penuh (maksimal 40 foto). Hapus foto lama dulu.' };
   }
   segarkan();
@@ -121,6 +121,6 @@ export async function hapusFoto(form) {
     nama = k.galeri.find((f) => f.id === id)?.file ?? null;
     k.galeri = k.galeri.filter((f) => f.id !== id);
   });
-  if (nama && NAMA_FOTO.test(nama)) await unlink(path.join(DIR_FOTO, nama)).catch(() => {});
+  if (nama && NAMA_FOTO.test(nama)) await unlink(path.join(/*turbopackIgnore: true*/ DIR_FOTO, nama)).catch(() => {});
   segarkan();
 }
