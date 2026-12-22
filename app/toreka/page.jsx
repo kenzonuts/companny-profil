@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { adminAktif, sudahMasuk } from '../../lib/auth';
 import { bacaKonten } from '../../lib/konten';
 import { Bentuk, TombolHapus } from '../../components/toreka/Forms';
+import { Cari } from '../../components/toreka/Alat';
 import {
   hapusFoto, hapusPengumuman, keluar, masuk, simpanPendaftaran, simpanProfil, tambahPengumuman, unggahFoto,
 } from './actions';
@@ -10,16 +11,18 @@ import './toreka.css';
 export const metadata = { title: 'Admin | Politeknik Kesdam VI Banjarmasin', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
+// [judul, penjelasan]
 const BAGIAN = {
-  ringkasan: ['Ringkasan', 'Keadaan isi beranda saat ini.'],
+  ringkasan: ['Ringkasan', 'Berikut ringkasan kondisi isi beranda saat ini.'],
   pengumuman: ['Pengumuman', 'Berita dan pemberitahuan untuk calon mahasiswa. Yang terbaru tampil paling atas di beranda.'],
-  pendaftaran: ['Informasi pendaftaran', 'Jadwal, syarat, dan biaya. Kolom yang dikosongkan tidak tampil di beranda.'],
-  profil: ['Profil kampus', 'Teks pengantar di beranda. Jika dikosongkan, beranda memakai teks bawaan.'],
-  galeri: ['Galeri foto', 'Foto kegiatan dan fasilitas kampus. Format JPG, PNG, atau WebP, maksimal 4 MB per foto.'],
+  pendaftaran: ['Informasi Pendaftaran', 'Jadwal, syarat, dan biaya. Kolom yang dikosongkan tidak tampil di beranda.'],
+  profil: ['Profil Kampus', 'Teks pengantar di beranda. Jika dikosongkan, beranda memakai teks bawaan.'],
+  galeri: ['Galeri Foto', 'Foto kegiatan dan fasilitas kampus. Format JPG, PNG, atau WebP, maksimal 4 MB per foto.'],
 };
+const alamat = (id) => (id === 'ringkasan' ? '/toreka' : `/toreka?bagian=${id}`);
 
-const tanggal = (iso) =>
-  new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' });
+const zona = { timeZone: 'Asia/Makassar' };
+const tanggal = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', ...zona });
 
 function Gerbang({ children }) {
   return (
@@ -44,40 +47,44 @@ function Kartu({ judul, catatan, children }) {
 
 function Ringkasan({ k }) {
   const terisi = Object.values(k.pendaftaran).filter(Boolean).length;
-  const angka = [
-    ['pengumuman', 'Pengumuman terbit', String(k.pengumuman.length), k.pengumuman.length ? 'Tampil di beranda' : 'Belum tampil di beranda'],
-    ['pendaftaran', 'Informasi pendaftaran', `${terisi} dari 3`, 'Jadwal, syarat, biaya terisi'],
-    ['profil', 'Teks profil', k.profil ? 'Teks sendiri' : 'Teks bawaan', k.profil ? 'Diubah lewat admin' : 'Belum diubah'],
-    ['galeri', 'Foto galeri', String(k.galeri.length), k.galeri.length ? 'Tampil di beranda' : 'Belum tampil di beranda'],
+  // [bagian, nama, keadaan, sudah lengkap?, tindakan]
+  const baris = [
+    ['pengumuman', 'Pengumuman', k.pengumuman.length ? `${k.pengumuman.length} terbit` : 'Belum ada', k.pengumuman.length > 0, 'Kelola'],
+    ['pendaftaran', 'Informasi pendaftaran', `${terisi} dari 3 kolom terisi`, terisi === 3, 'Ubah'],
+    ['profil', 'Profil kampus', k.profil ? 'Teks sendiri' : 'Memakai teks bawaan', Boolean(k.profil), 'Ubah'],
+    ['galeri', 'Galeri foto', k.galeri.length ? `${k.galeri.length} foto` : 'Belum ada foto', k.galeri.length > 0, 'Kelola'],
   ];
   return (
     <>
-      <ul className="angka">
-        {angka.map(([id, nama, nilai, ket]) => (
-          <li key={id}>
-            <Link href={`/toreka?bagian=${id}`}>
-              <span>{nama}</span>
-              <strong>{nilai}</strong>
-              <small>{ket}</small>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Kartu judul="Pengumuman terbaru">
+      <section className="kartu" aria-label="Isi beranda">
+        <h2>Isi beranda</h2>
+        <ul className="status">
+          {baris.map(([id, nama, keadaan, lengkap, aksi]) => (
+            <li key={id}>
+              <span className="nm">{nama}</span>
+              <span className={lengkap ? 'lengkap' : 'kurang'}>{keadaan}</span>
+              <Link href={alamat(id)}>{aksi}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="kartu" aria-label="Pengumuman terbaru">
+        <h2>Pengumuman terbaru</h2>
         {k.pengumuman.length === 0 ? (
-          <p className="kosong">Belum ada pengumuman.</p>
+          <p className="kosong">Belum ada pengumuman. <Link href={alamat('pengumuman')}>Tulis pengumuman pertama</Link>.</p>
         ) : (
           <ul className="garis">
             {k.pengumuman.slice(0, 3).map((p) => (
               <li key={p.id}>
-                <strong>{p.judul}</strong>
-                <span>{tanggal(p.tanggal)}</span>
+                <div>
+                  <strong>{p.judul}</strong>
+                  <span>{tanggal(p.tanggal)}</span>
+                </div>
               </li>
             ))}
           </ul>
         )}
-        <Link className="tautan" href="/toreka?bagian=pengumuman">Kelola pengumuman</Link>
-      </Kartu>
+      </section>
     </>
   );
 }
@@ -85,7 +92,7 @@ function Ringkasan({ k }) {
 function Pengumuman({ k }) {
   return (
     <div className="dua">
-      <Kartu judul="Pengumuman baru">
+      <Kartu judul="Pengumuman Baru">
         <Bentuk aksi={tambahPengumuman} tombol="Terbitkan" sibuk="Menerbitkan...">
           <label htmlFor="judul">Judul</label>
           <input id="judul" name="judul" maxLength={120} required />
@@ -93,7 +100,7 @@ function Pengumuman({ k }) {
           <textarea id="isi" name="isi" rows={7} maxLength={4000} required />
         </Bentuk>
       </Kartu>
-      <Kartu judul={`Sudah terbit (${k.pengumuman.length})`}>
+      <Kartu judul={`Sudah Terbit (${k.pengumuman.length})`}>
         {k.pengumuman.length === 0 ? (
           <p className="kosong">Belum ada pengumuman. Bagian ini tidak tampil di beranda sampai ada yang diterbitkan.</p>
         ) : (
@@ -146,7 +153,7 @@ function Profil({ k }) {
     <Kartu catatan="Pisahkan paragraf dengan satu baris kosong.">
       <Bentuk aksi={simpanProfil} tombol="Simpan">
         <div key={k.profil}>
-          <label htmlFor="profil">Teks profil</label>
+          <label htmlFor="profil">Teks Profil</label>
           <textarea id="profil" name="profil" rows={12} maxLength={6000} defaultValue={k.profil} />
         </div>
       </Bentuk>
@@ -157,7 +164,7 @@ function Profil({ k }) {
 function Galeri({ k }) {
   return (
     <>
-      <Kartu judul="Tambah foto">
+      <Kartu judul="Tambah Foto">
         <Bentuk aksi={unggahFoto} tombol="Unggah" sibuk="Mengunggah...">
           <div className="kolom">
             <div>
@@ -171,7 +178,7 @@ function Galeri({ k }) {
           </div>
         </Bentuk>
       </Kartu>
-      <Kartu judul={`Foto di galeri (${k.galeri.length})`}>
+      <Kartu judul={`Foto di Galeri (${k.galeri.length})`}>
         {k.galeri.length === 0 ? (
           <p className="kosong">Belum ada foto. Bagian galeri tidak tampil di beranda sampai ada foto.</p>
         ) : (
@@ -207,7 +214,7 @@ export default async function Page({ searchParams }) {
   if (!(await sudahMasuk())) {
     return (
       <Gerbang>
-        <h1>Masuk admin</h1>
+        <h1>Masuk Admin</h1>
         <Bentuk aksi={masuk} tombol="Masuk" sibuk="Memeriksa...">
           <label htmlFor="sandi">Kata sandi</label>
           <input id="sandi" name="sandi" type="password" autoComplete="current-password" required maxLength={200} />
@@ -220,25 +227,32 @@ export default async function Page({ searchParams }) {
   const aktif = Object.hasOwn(BAGIAN, diminta) ? diminta : 'ringkasan';
   const k = await bacaKonten();
   const lencana = { pengumuman: k.pengumuman.length, galeri: k.galeri.length };
-  const isi = { ringkasan: Ringkasan, pengumuman: Pengumuman, pendaftaran: Pendaftaran, profil: Profil, galeri: Galeri }[aktif];
-  const Isi = isi;
+  const Isi = { ringkasan: Ringkasan, pengumuman: Pengumuman, pendaftaran: Pendaftaran, profil: Profil, galeri: Galeri }[aktif];
+
+  // Bahan pencarian, semuanya dari isi yang sebenarnya.
+  const itemCari = [
+    ...Object.entries(BAGIAN).map(([id, [nama, ket]]) => ({ jenis: 'Menu', judul: nama, ket, href: alamat(id) })),
+    ...k.pengumuman.map((p) => ({ jenis: 'Pengumuman', judul: p.judul, ket: tanggal(p.tanggal), isi: p.isi.slice(0, 300), href: alamat('pengumuman') })),
+    ...k.galeri.map((f) => ({ jenis: 'Foto', judul: f.keterangan || 'Foto tanpa keterangan', ket: 'Galeri foto', href: alamat('galeri') })),
+  ];
 
   return (
     <div className="dasbor">
       <aside className="sisi">
-        <div className="logo">
-          <img src="/logo.png" width="250" height="58" alt="Politeknik Kesdam VI Banjarmasin" />
-        </div>
+        <Link className="merek" href="/toreka">
+          <span className="lambang" aria-hidden="true" />
+          <span className="nama">Politeknik Kesdam VI Banjarmasin</span>
+        </Link>
         <p className="peran">Panel admin</p>
         <nav aria-label="Menu admin">
           {Object.entries(BAGIAN).map(([id, [nama]]) => (
-            <Link key={id} href={id === 'ringkasan' ? '/toreka' : `/toreka?bagian=${id}`} aria-current={id === aktif ? 'page' : undefined}>
+            <Link key={id} href={alamat(id)} aria-current={id === aktif ? 'page' : undefined}>
               <span>{nama}</span>
               {lencana[id] > 0 && <b>{lencana[id]}</b>}
             </Link>
           ))}
         </nav>
-        <div className="bawah">
+        <div className="akun">
           <a href="/" target="_blank" rel="noopener">Lihat beranda</a>
           <form action={keluar}>
             <button type="submit">Keluar</button>
@@ -246,13 +260,18 @@ export default async function Page({ searchParams }) {
         </div>
       </aside>
 
-      <main className="isi">
-        <header>
-          <h1>{BAGIAN[aktif][0]}</h1>
-          <p>{BAGIAN[aktif][1]}</p>
-        </header>
-        <Isi k={k} />
-      </main>
+      <div className="kanan">
+        <div className="atas">
+          <Cari item={itemCari} />
+        </div>
+        <main className="isi">
+          <header>
+            <h1>{BAGIAN[aktif][0]}</h1>
+            <p>{BAGIAN[aktif][1]}</p>
+          </header>
+          <Isi k={k} />
+        </main>
+      </div>
     </div>
   );
 }
